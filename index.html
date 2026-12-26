@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QUIZ MASTER — KUIZ 01</title>
+<style>
+:root{--bg:#0b1220;--panel:#142238;--panel2:#1c304b;--gold:#f5c95d;--muted:#a9bad0;--green:#29c477;--red:#ef5350}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#1b3555 0,#0b1220 55%);color:#f5f7fb;font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+.wrap{max-width:760px;margin:auto;padding:20px 14px 40px}.card{background:rgba(20,34,56,.96);border:1px solid #30445f;border-radius:18px;padding:22px;box-shadow:0 18px 50px #0005}
+header{text-align:center;margin-bottom:18px}.eyebrow{color:var(--gold);font-size:12px;font-weight:bold;letter-spacing:3px}
+h1{font-size:clamp(30px,8vw,48px);margin:8px 0;color:var(--gold);letter-spacing:1px}h2{margin:8px 0 14px}
+.sub{color:var(--muted);line-height:1.55}.prize{font-size:32px;font-weight:900;color:var(--gold);margin:8px}
+button,.btn{border:0;border-radius:11px;padding:14px 16px;font-size:15px;font-weight:800;cursor:pointer;background:var(--gold);color:#172235;width:100%;margin-top:10px}
+button.secondary{background:#30445f;color:white}button:disabled{opacity:.45;cursor:not-allowed}
+.tiers{display:grid;gap:10px;margin:15px 0}.tier{background:var(--panel2);border:1px solid #3a506d;padding:15px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tier strong{display:block;color:var(--gold);font-size:21px}.closed{color:#ff8585;font-size:12px;font-weight:bold}
+.small{font-size:12px;color:var(--muted);line-height:1.5}.hidden{display:none!important}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}.timer{font-size:25px;font-weight:900;color:var(--green)}.timer.danger{color:var(--red)}
+.progress{height:8px;background:#34445a;border-radius:20px;overflow:hidden;margin:12px 0}.bar{height:100%;width:0;background:var(--gold);transition:width .2s}
+.option{display:block;text-align:left;background:#203651;color:#fff;border:1px solid #3a506d;margin:9px 0;padding:15px;border-radius:11px;width:100%;font-weight:600}
+.option:hover{border-color:var(--gold)}.option:disabled{opacity:.65}
+.feedback{padding:12px;border-radius:10px;font-weight:bold;margin-top:12px}.bad{background:#572628;color:#ffb7b5}.good{background:#174b37;color:#a9ffd3}
+input{width:100%;padding:12px;border-radius:9px;border:1px solid #536985;background:#0d1929;color:white;margin:7px 0}
+.adminbox{border-top:1px solid #3a506d;margin-top:20px;padding-top:14px}
+footer{text-align:center;color:#8094ad;font-size:11px;margin-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="eyebrow">CASH PRIZE CHALLENGE</div><h1>QUIZ MASTER</h1><div class="prize">RM50 – RM499</div><div class="sub">Uji kepantasan, ketepatan dan pengetahuan am anda.</div></header>
+
+<section id="home" class="card">
+<h2>Selamat datang!</h2>
+<p class="sub">Pilih kategori hadiah untuk melihat status kuiz. Kategori hanya boleh dimainkan selepas dibuka oleh admin.</p>
+<button onclick="show('categories')">MULAKAN PERMAINAN</button>
+<button class="secondary" onclick="show('rules')">PERATURAN PERMAINAN</button>
+<div class="adminbox">
+  <div class="small">PANEL ADMIN DEMO</div>
+  <button class="secondary" onclick="show('adminLogin')">ADMIN LOGIN</button>
+</div>
+</section>
+
+<section id="categories" class="card hidden">
+<h2>PILIH KATEGORI HADIAH</h2><div id="tierList" class="tiers"></div>
+<button class="secondary" onclick="show('home')">KEMBALI</button>
+</section>
+
+<section id="rules" class="card hidden">
+<h2>PERATURAN KUIZ 01</h2>
+<ul class="sub">
+<li>Pemain perlu menghubungi admin untuk urusan penyertaan dan pengesahan pembayaran.</li>
+<li>Admin mengesahkan penyertaan dan membuka kategori sebelum kuiz boleh dimulakan.</li>
+<li>Setiap soalan mempunyai had masa mengikut peringkat.</li>
+<li>Jawapan salah atau masa tamat menyebabkan percubaan ditutup dan perlu dibuka semula oleh admin.</li>
+<li>Jawab semua soalan dengan betul untuk melengkapkan kuiz.</li>
+</ul>
+<h3>Timer setiap soalan</h3>
+<p class="sub">Soalan 1–5: 30 saat<br>Soalan 6–10: 25 saat<br>Soalan 11–15: 20 saat<br>Soalan 16–20: 15 saat<br>Soalan 21–30: 10 saat</p>
+<button class="secondary" onclick="show('home')">KEMBALI</button>
+</section>
+
+<section id="confirm" class="card hidden">
+<h2>PENGESAHAN ADMIN</h2>
+<p class="sub" id="confirmInfo"></p>
+<p class="sub">Sila hubungi admin melalui WhatsApp untuk pengesahan penyertaan. Selepas admin mengesahkan pembayaran dan membuka kategori, kembali ke halaman ini dan tekan SEMAK STATUS.</p>
+<button onclick="contactAdmin()">HANTAR PERMOHONAN KE WHATSAPP ADMIN</button>
+<button class="secondary" onclick="checkUnlock()">SEMAK STATUS / MULA KUIZ</button>
+<button class="secondary" onclick="show('categories')">KEMBALI KE KATEGORI</button>
+<div id="confirmFeedback" class="small"></div>
+</section>
+
+<section id="adminLogin" class="card hidden">
+<h2>ADMIN LOGIN</h2><p class="small">PIN demo asal: <b>1234</b>. Tukar nilai ADMIN_PIN dalam kod sebelum digunakan. PIN dalam fail HTML bukan keselamatan sebenar.</p>
+<input id="pin" type="password" placeholder="Masukkan PIN admin">
+<button onclick="adminLogin()">LOG MASUK</button><button class="secondary" onclick="show('home')">KEMBALI</button>
+</section>
+
+<section id="admin" class="card hidden">
+<h2>PANEL ADMIN</h2><p class="sub">Buka atau tutup kategori untuk demo pada peranti/pelayar ini sahaja. Untuk admin membuka kuiz dari telefon lain, perlukan server/backend bersama.</p>
+<div id="adminTiers" class="tiers"></div>
+<button class="secondary" onclick="show('home')">LOG KELUAR</button>
+</section>
+
+<section id="quiz" class="card hidden">
+<div class="row"><span id="quizName" class="eyebrow">KUIZ 01</span><span id="timer" class="timer">30s</span></div>
+<div class="progress"><div id="bar" class="bar"></div></div>
+<div class="row small"><span id="questionCount">Soalan 1/30</span><span id="score">Betul: 0</span></div>
+<h2 id="questionText"></h2>
+<div id="options"></div>
+<div id="feedback"></div>
+</section>
+
+<section id="result" class="card hidden">
+<h2 id="resultTitle">Kuiz tamat</h2><p id="resultText" class="sub"></p>
+<button onclick="show('categories')">KEMBALI KE MENU</button>
+</section>
+<footer>QUIZ MASTER • KUIZ 01 • Prototaip demo</footer>
+</div>
+<script>
+const ADMIN_PIN = "1234"; // Tukar untuk demo sahaja. Sistem sebenar perlu backend.
+const ADMIN_WA = "601167877639";
+const tiers = [
+ {prize:"RM50",count:30,open:false},
+ {prize:"RM199",count:35,open:false},
+ {prize:"RM299",count:40,open:false},
+ {prize:"RM399",count:45,open:false},
+ {prize:"RM499",count:50,open:false}
+];
+const questions = [
+ {q:"Apakah ibu negara Malaysia?",a:["Johor Bahru","Kuala Lumpur","Kuching","Kota Kinabalu"],c:1},
+ {q:"Berapakah hasil 12 × 8?",a:["86","92","96","108"],c:2},
+ {q:"Planet yang dikenali sebagai Planet Merah ialah…",a:["Zuhrah","Marikh","Musytari","Utarid"],c:1},
+ {q:"Apakah lautan terbesar di dunia?",a:["Lautan Atlantik","Lautan Hindi","Lautan Artik","Lautan Pasifik"],c:3},
+ {q:"Berapakah bilangan sisi sebuah heksagon?",a:["5","6","7","8"],c:1},
+ {q:"Simbol kimia bagi air ialah…",a:["CO2","O2","H2O","NaCl"],c:2},
+ {q:"Benua terbesar di dunia ialah…",a:["Afrika","Asia","Eropah","Amerika Selatan"],c:1},
+ {q:"Siapakah pengasas Microsoft bersama Paul Allen?",a:["Steve Jobs","Bill Gates","Mark Zuckerberg","Larry Page"],c:1},
+ {q:"Berapakah 15% daripada 200?",a:["15","20","30","35"],c:2},
+ {q:"Haiwan mamalia terbesar di dunia ialah…",a:["Gajah Afrika","Jerung putih","Paus biru","Badak sumbu"],c:2},
+ {q:"Apakah bahasa rasmi utama Brazil?",a:["Sepanyol","Portugis","Perancis","Inggeris"],c:1},
+ {q:"Gunung tertinggi di dunia dari aras laut ialah…",a:["K2","Kilimanjaro","Everest","Kinabalu"],c:2},
+ {q:"Berapakah jumlah warna pada pelangi yang biasa disebut?",a:["5","6","7","8"],c:2},
+ {q:"Negara yang mempunyai bentuk daun maple pada benderanya ialah…",a:["Australia","Kanada","Denmark","Sweden"],c:1},
+ {q:"Apakah organ yang mengepam darah ke seluruh badan?",a:["Paru-paru","Hati","Buah pinggang","Jantung"],c:3},
+ {q:"Berapakah 144 ÷ 12?",a:["10","11","12","14"],c:2},
+ {q:"Tahun kemerdekaan Persekutuan Tanah Melayu ialah…",a:["1955","1957","1963","1965"],c:1},
+ {q:"Apakah nama satelit semula jadi bumi?",a:["Marikh","Bulan","Matahari","Europa"],c:1},
+ {q:"Bahan utama untuk membuat kaca biasa ialah…",a:["Pasir silika","Garam","Besi","Arang"],c:0},
+ {q:"Negara yang terkenal dengan Menara Eiffel ialah…",a:["Itali","Jerman","Perancis","Sepanyol"],c:2},
+ {q:"Berapakah bilangan pemain dalam satu pasukan bola sepak di padang?",a:["9","10","11","12"],c:2},
+ {q:"Apakah unit asas bagi arus elektrik?",a:["Volt","Watt","Ampere","Ohm"],c:2},
+ {q:"Haiwan yang mengalami metamorfosis daripada berudu ialah…",a:["Cicak","Katak","Ular","Ikan paus"],c:1},
+ {q:"Apakah ibu negara Jepun?",a:["Osaka","Kyoto","Tokyo","Nagoya"],c:2},
+ {q:"Berapakah nilai 9 kuasa dua (9²)?",a:["18","72","81","99"],c:2},
+ {q:"Apakah gas yang paling banyak terdapat dalam atmosfera bumi?",a:["Oksigen","Karbon dioksida","Nitrogen","Hidrogen"],c:2},
+ {q:"Benua yang dikenali sebagai benua paling sejuk ialah…",a:["Eropah","Antartika","Asia","Amerika Utara"],c:1},
+ {q:"Apakah mata wang rasmi United Kingdom?",a:["Euro","Dolar","Pound sterling","Franc"],c:2},
+ {q:"Berapakah jumlah minit dalam 2 jam 30 minit?",a:["120","130","150","180"],c:2},
+ {q:"Apakah nama proses tumbuhan menghasilkan makanan menggunakan cahaya?",a:["Respirasi","Fotosintesis","Penyerbukan","Penyahtinjaan"],c:1}
+];
+let current=0,score=0,timerId=null,timeLeft=0,activeTier=0,locked=true,answered=false;
+let selectedTier=0;
+function loadUnlocks(){try{return JSON.parse(localStorage.getItem("quizMasterUnlocks")||"{}")}catch(e){return {}}}
+function saveUnlocks(data){localStorage.setItem("quizMasterUnlocks",JSON.stringify(data))}
+
+function show(id){document.querySelectorAll("section").forEach(s=>s.classList.add("hidden"));document.getElementById(id).classList.remove("hidden");if(id==="categories")renderTiers();if(id==="admin")renderAdmin();}
+function renderTiers(){const unlocks=loadUnlocks();tiers.forEach((t,i)=>t.open=unlocks[i]===true);const el=document.getElementById("tierList");el.innerHTML="";tiers.forEach((t,i)=>{const d=document.createElement("div");d.className="tier";d.innerHTML=`<div><strong>${t.prize}</strong><span>${t.count} Soalan</span></div><span class="closed">${t.open?"DIBUKA":"TUTUP"}</span>`;if(t.open){d.style.cursor="pointer";d.onclick=()=>selectTier(i);}el.appendChild(d);});}
+function adminLogin(){if(document.getElementById("pin").value===ADMIN_PIN){document.getElementById("pin").value="";show("admin");}else alert("PIN tidak betul.");}
+function selectTier(i){selectedTier=i;document.getElementById("confirmInfo").textContent=`Kategori dipilih: ${tiers[i].prize} • ${tiers[i].count} soalan. Status: menunggu pengesahan admin.`;document.getElementById("confirmFeedback").textContent="";show("confirm");}
+function contactAdmin(){
+ const t=tiers[selectedTier];
+ const msg=`Assalamualaikum admin. Saya ingin memohon penyertaan KUIZ 01. Kategori: ${t.prize} (${t.count} soalan). Mohon maklumkan cara pembayaran dan sahkan penyertaan saya.`;
+ window.open(`https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(msg)}`,"_blank");
+ document.getElementById("confirmFeedback").textContent="WhatsApp dibuka. Sila hantar mesej kepada admin dan tunggu pengesahan.";
+}
+function checkUnlock(){
+ const unlocks=loadUnlocks();
+ if(unlocks[selectedTier]===true){tiers[selectedTier].open=true;startQuiz(selectedTier);}
+ else {document.getElementById("confirmFeedback").textContent="Kategori masih terkunci. Tunggu admin mengesahkan dan membuka kategori, kemudian tekan SEMAK STATUS semula.";}
+}
+function renderAdmin(){const el=document.getElementById("adminTiers");el.innerHTML="";const unlocks=loadUnlocks();tiers.forEach((t,i)=>{t.open=unlocks[i]===true;const d=document.createElement("div");d.className="tier";const b=document.createElement("button");b.style.width="auto";b.style.margin="0";b.textContent=t.open?"TUTUP":"BUKA";b.onclick=()=>{unlocks[i]=!t.open;saveUnlocks(unlocks);t.open=unlocks[i];renderAdmin();};const info=document.createElement("div");info.innerHTML=`<strong>${t.prize}</strong><span>${t.count} Soalan · ${t.open?"DIBUKA":"TUTUP"}</span>`;d.append(info,b);el.appendChild(d);});}
+function secondsFor(n){if(n<=5)return 30;if(n<=10)return 25;if(n<=15)return 20;if(n<=20)return 15;return 10;}
+function startQuiz(i){activeTier=i;current=0;score=0;locked=false;show("quiz");document.getElementById("quizName").textContent="KUIZ 01 • "+tiers[i].prize;nextQuestion();}
+function nextQuestion(){if(current>=30){finish(true);return;}answered=false;const q=questions[current];timeLeft=secondsFor(current+1);document.getElementById("questionCount").textContent=`Soalan ${current+1}/30`;document.getElementById("score").textContent=`Betul: ${score}`;document.getElementById("questionText").textContent=q.q;document.getElementById("feedback").innerHTML="";const opts=document.getElementById("options");opts.innerHTML="";q.a.forEach((v,i)=>{const b=document.createElement("button");b.className="option";b.textContent=String.fromCharCode(65+i)+". "+v;b.onclick=()=>answer(i);opts.appendChild(b);});updateTimer();clearInterval(timerId);timerId=setInterval(()=>{timeLeft--;updateTimer();if(timeLeft<=0){clearInterval(timerId);finish(false,"Masa telah tamat. Anda dikira kalah.");}},1000);}
+function updateTimer(){const t=document.getElementById("timer");t.textContent=timeLeft+"s";t.classList.toggle("danger",timeLeft<=10);document.getElementById("bar").style.width=((secondsFor(current+1)-timeLeft)/secondsFor(current+1)*100)+"%";}
+function answer(i){if(answered)return;answered=true;clearInterval(timerId);const correct=questions[current].c;if(i!==correct){document.getElementById("feedback").innerHTML='<div class="feedback bad">JAWAPAN ANDA SALAH</div>';setTimeout(()=>finish(false,"Jawapan salah. KUIZ 01 ditutup dan perlu dibuka semula oleh admin."),700);return;}score++;document.getElementById("score").textContent=`Betul: ${score}`;document.getElementById("feedback").innerHTML='<div class="feedback good">BETUL! Bersedia untuk soalan seterusnya.</div>';document.querySelectorAll(".option").forEach(b=>b.disabled=true);current++;setTimeout(nextQuestion,550);}
+function finish(won,msg){clearInterval(timerId);locked=true;tiers[activeTier].open=false;const unlocks=loadUnlocks();unlocks[activeTier]=false;saveUnlocks(unlocks);show("result");document.getElementById("resultTitle").textContent=won?"TAHNIAH! KUIZ SELESAI":"PERMAINAN TAMAT";document.getElementById("resultText").textContent=won?`Anda menjawab kesemua 30 soalan dengan betul. Skor: ${score}/30. Sila hubungi admin untuk pengesahan keputusan dan hadiah.`:`${msg||"Percubaan tamat."} Skor anda: ${score}/30. Kategori dikunci semula dan memerlukan pengesahan admin.`;renderTiers();}
+</script>
+</body></html>
